@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jakvex Jwellss</title>
+<style>
+:root{color-scheme:light;--red:#ee6c0e;--red2:#c24f04;--bg:#fff;--soft:#fff6ee;--ink:#2a1a1a;--mut:#7a6a5e;--line:#f9dcc2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+header{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;text-align:center;padding:28px 16px}
+header h1{margin:0;font-size:2.2rem;letter-spacing:2px}header p{margin:6px 0 0;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--red);display:flex;gap:10px;justify-content:center;padding:8px;flex-wrap:wrap}
+nav a,button{font:inherit;cursor:pointer}
+nav a{color:var(--red);text-decoration:none;font-weight:bold;padding:4px 10px}
+main{max-width:1150px;margin:auto;padding:16px}
+h2{color:var(--red);border-bottom:2px solid var(--line);padding-bottom:6px}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rates label{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.85rem;color:var(--mut)}
+.rates input,.f input,.f select{width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit;color:var(--ink);background:#fff}
+.note{font-size:.8rem;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--red);background:#fff;color:var(--red);border-radius:20px;padding:5px 14px}
+.chip.on{background:var(--red);color:#fff}
+.bar input{flex:1;min-width:160px;padding:8px;border:1px solid var(--line);border-radius:20px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fff;box-shadow:0 2px 8px #ee6c0e22}
+.card svg{width:100%;height:130px;background:radial-gradient(circle,#fff,var(--soft));border-radius:8px}
+.card h3{font-size:1rem;margin:8px 0 2px}.card small{color:var(--mut)}
+.price{color:var(--red);font-weight:bold;font-size:1.1rem;margin:6px 0}
+.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:8px 14px}
+.btn:hover{background:var(--red2)}.btn.alt{background:#fff;color:var(--red);border:1px solid var(--red)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th{background:var(--red);color:#fff;text-align:left;padding:8px}td{padding:8px;border-bottom:1px solid var(--line)}
+td input{width:60px;padding:4px}.tot{max-width:340px;margin:12px 0 0 auto}
+.tot div{display:flex;justify-content:space-between;padding:4px 0}.tot .g{font-size:1.2rem;font-weight:bold;color:var(--red);border-top:2px solid var(--red)}
+footer{background:var(--red2);color:#fff;text-align:center;padding:16px;margin-top:24px;font-size:.9rem}
+#msg{color:var(--red);font-size:.9rem;margin-top:8px}
+</style></head><body>
+<header><h1>JAKVEX JWELLSS</h1><p>Traditional Tamil Nadu jewellery and jewels from around the world</p></header>
+<nav><a href="#rates">Today’s Rates</a><a href="#shop">Jewels</a><a href="#bill">Billing (<span id="cn">0</span>)</a></nav>
+<main>
+<section id="rates"><h2>Today’s Rates (₹ per gram)</h2>
+<div class="rates" id="rt"></div>
+<p class="note">Starting rates follow Chennai jewellery shop reports from late October 2026. Rates change daily, so edit them here and every price and bill updates. Price = weight × rate + making charges + stone value. GST 3% is added at billing.</p></section>
+<section id="shop"><h2>Our Jewels</h2>
+<div class="bar" id="cats"></div>
+<div class="bar"><input id="q" placeholder="Search jewels, e.g. jimikki, kolusu, haram"></div>
+<div class="grid" id="grid"></div></section>
+<section id="bill"><h2>Billing</h2>
+<div class="f">
+<div><label>Customer name<input id="cu" placeholder="Customer name"></label></div>
+<div><label>Phone<input id="ph" placeholder="Phone number" inputmode="tel"></label></div>
+<div><label>Discount on making (%)<input id="dc" type="number" min="0" max="100" value="0"></label></div>
+</div>
+<div class="wrap"><table><thead><tr><th>Jewel</th><th>Weight</th><th>Rate/Price</th><th>Qty</th><th>Amount</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tot" id="tt"></div>
+<p><button class="btn" id="pdf">Download Bill (PDF)</button> <button class="btn alt" id="clr">Clear Bill</button></p>
+<p id="msg"></p></section>
+</main>
+<footer>Jakvex Jwellss · Tamil Nadu · Pure hallmarked jewellery</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var R={g22:13200,g24:14400,g18:10800,ag:240};
+var N={g22:"22K Gold",g24:"24K Gold",g18:"18K Gold",ag:"Silver 92.5"};
+// name, category, metal, weight(g), making %, icon, stone value (Rs)
+var I=[
+["Kasu Malai","Necklaces","g22",40,12,"neck"],["Temple Lakshmi Haram","Necklaces","g22",60,14,"neck"],["Mango Mala","Necklaces","g22",45,14,"neck"],["Nagas Antique Necklace","Necklaces","g22",35,15,"neck"],["Bridal Choker","Necklaces","g22",30,16,"neck"],["Aram Long Chain","Necklaces","g22",50,10,"chain"],["Pearl Necklace","Necklaces","g22",25,12,"neck",15000],
+["Rope Chain","Chains","g22",12,8,"chain"],["Kodi Chain","Chains","g22",20,9,"chain"],["Gents Chain","Chains","g22",25,7,"chain"],["Kids Chain","Chains","g22",5,9,"chain"],["Silver Chain","Chains","ag",25,10,"chain"],
+["Thali Kodi","Thali & Mangalsutra","g22",30,11,"pend"],["Mangalsutra Black Beads","Thali & Mangalsutra","g22",12,12,"chain"],["Thirumangalyam Pottu","Thali & Mangalsutra","g22",8,10,"pend"],
+["Jimikki Kammal","Earrings","g22",10,14,"ear"],["Daily Wear Studs","Earrings","g22",3,10,"ear"],["Chandbali Earrings","Earrings","g22",12,15,"ear"],["Peacock Kammal","Earrings","g22",8,14,"ear"],["Diamond Studs","Earrings","g18",3,12,"ear",25000],
+["Plain Bangles (pair)","Bangles & Bracelets","g22",32,8,"bang"],["Kappu Bangles","Bangles & Bracelets","g22",28,10,"bang"],["Temple Antique Bangle","Bangles & Bracelets","g22",40,13,"bang"],["Mottu Valayal","Bangles & Bracelets","g22",24,9,"bang"],["Diamond Bracelet","Bangles & Bracelets","g18",12,14,"brac",60000],["Gents Bracelet","Bangles & Bracelets","g22",20,8,"brac"],["Baby Bracelet","Bangles & Bracelets","g22",4,10,"brac"],["Silver Bangles","Bangles & Bracelets","ag",40,10,"bang"],
+["Wedding Band","Rings","g22",6,9,"ring"],["Navaratna Ring","Rings","g22",6,13,"ring",6000],["Solitaire Diamond Ring","Rings","g18",4,14,"ring",80000],["Gents Ring","Rings","g22",8,9,"ring"],["Ruby Ring","Rings","g22",5,12,"ring",12000],["Emerald Ring","Rings","g22",5,12,"ring",10000],["Silver Metti (Toe Ring)","Rings","ag",5,15,"ring"],
+["Mookuthi (Nose Stud)","Nose & Hair","g22",2,15,"ear"],["Diamond Nose Pin","Nose & Hair","g18",1,14,"ear",8000],["Maang Tikka","Nose & Hair","g22",8,14,"pend"],["Jadai Billai","Nose & Hair","g22",45,13,"pend"],
+["Vaddanam (Waist Belt)","Bridal & Temple","g22",150,10,"belt"],["Oddiyanam","Bridal & Temple","g22",120,10,"belt"],["Lakshmi Pendant","Bridal & Temple","g22",8,13,"pend"],["Murugan Vel Pendant","Bridal & Temple","g22",6,13,"pend"],["Om Pendant","Bridal & Temple","g22",5,12,"pend"],
+["Silver Kolusu (Anklet)","Silver","ag",60,12,"anklet"],["Silver Kumkum Box","Silver","ag",100,10,"pend"],["Silver Lamp","Silver","ag",150,9,"pend"],
+["Gold Coin 10 g","Coins & Bars","g24",10,4,"coin"],["Gold Bar 20 g","Coins & Bars","g24",20,3,"coin"],["Gold Coin 4 g","Coins & Bars","g24",4,5,"coin"],
+["Diamond Tennis Bracelet","World Collection","g18",15,14,"brac",150000],["Rose Gold Pendant","World Collection","g18",6,12,"pend",5000],["Sapphire Pendant","World Collection","g18",5,13,"pend",18000]];
+var cart={},cat="All",$=function(i){return document.getElementById(i)};
+function fm(n){return Math.round(n).toLocaleString("en-IN")}
+function pr(i){var x=I[i];return x[3]*R[x[2]]*(1+x[4]/100)+(x[6]||0)}
+function gem(x,y,s){return '<path d="M'+(x-9)+' '+y+'L'+x+' '+(y-9)+'L'+(x+9)+' '+y+'L'+x+' '+(y+10)+'Z" fill="'+(s?"#e11d48":"#fff")+'" stroke="#c24f04" stroke-width="1.5"/>'}
+function ic(t,m,st){
+var gc=m=="ag"?["#fff","#c9ced6","#7d8591"]:["#fbe38a","#e0a526","#8f620b"];
+var id="g"+Math.random().toString(36).slice(2,8),S="url(#"+id+")",b="",k;
+var ln='fill="none" stroke="'+S+'" stroke-linecap="round"';
+if(t=="ring")b='<ellipse cx="60" cy="74" rx="26" ry="28" '+ln+' stroke-width="9"/>'+gem(60,40,st);
+else if(t=="neck")b='<path d="M16 26Q60 120 104 26" '+ln+' stroke-width="5"/><circle cx="60" cy="88" r="12" fill="'+S+'"/>'+gem(60,88,st);
+else if(t=="chain"){for(k=0;k<9;k++)b+='<ellipse cx="'+(16+k*11)+'" cy="'+(34+Math.sin(k/8*Math.PI)*52).toFixed(0)+'" rx="9" ry="5" '+ln+' stroke-width="3"/>'}
+else if(t=="pend")b='<path d="M28 12Q60 52 92 12" '+ln+' stroke-width="3"/><circle cx="60" cy="72" r="28" fill="'+S+'"/><circle cx="60" cy="72" r="19" fill="none" stroke="#fff" opacity=".6" stroke-width="2"/>'+gem(60,72,st);
+else if(t=="ear")b='<path d="M52 10q-14 10 0 24" '+ln+' stroke-width="4"/><path d="M52 34l-17 32 17 30 17-30z" fill="'+S+'"/><circle cx="52" cy="104" r="6" fill="'+S+'"/>'+gem(52,64,st);
+else if(t=="bang")b='<ellipse cx="60" cy="60" rx="46" ry="40" '+ln+' stroke-width="10"/><ellipse cx="60" cy="60" rx="30" ry="26" '+ln+' stroke-width="8"/>';
+else if(t=="brac"){b='<ellipse cx="60" cy="60" rx="46" ry="38" '+ln+' stroke-width="5"/>';for(k=0;k<8;k++){var a=k/8*6.283;b+='<circle cx="'+(60+46*Math.cos(a)).toFixed(0)+'" cy="'+(60+38*Math.sin(a)).toFixed(0)+'" r="5" fill="'+(st?"#e11d48":"#fff")+'" stroke="#c24f04"/>'}}
+else if(t=="belt"){b='<path d="M8 36Q60 104 112 36" '+ln+' stroke-width="12"/>';for(k=0;k<5;k++)b+='<circle cx="'+(24+k*18)+'" cy="'+(52+Math.sin((k+.5)/5*Math.PI)*28).toFixed(0)+'" r="6" fill="#fff" stroke="#c24f04"/>'}
+else if(t=="anklet"){b='<ellipse cx="60" cy="52" rx="46" ry="30" '+ln+' stroke-width="4"/>';for(k=0;k<6;k++){var c=20+k*16;b+='<circle cx="'+c+'" cy="'+(72+Math.sin(k/5*Math.PI)*10).toFixed(0)+'" r="6" fill="'+S+'"/>'}}
+else b='<circle cx="60" cy="60" r="42" fill="'+S+'"/><circle cx="60" cy="60" r="33" fill="none" stroke="#fff" opacity=".6" stroke-width="2"/><text x="60" y="67" text-anchor="middle" font-size="20" font-weight="bold" fill="#6b4306">999</text>';
+return '<svg viewBox="0 0 120 120" role="img" aria-label="Jewel"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+gc[0]+'"/><stop offset=".5" stop-color="'+gc[1]+'"/><stop offset="1" stop-color="'+gc[2]+'"/></linearGradient></defs>'+b+'</svg>'}
+function rates(){var h="";for(var k in N)h+='<label>'+N[k]+'<input type="number" min="0" data-r="'+k+'" value="'+R[k]+'"></label>';$("rt").innerHTML=h}
+function cats(){var c=["All"];I.forEach(function(x){if(c.indexOf(x[1])<0)c.push(x[1])});
+$("cats").innerHTML=c.map(function(x){return '<button class="chip'+(x==cat?" on":"")+'" data-c="'+x+'">'+x+'</button>'}).join("")}
+function grid(){var q=$("q").value.toLowerCase(),h="";
+I.forEach(function(x,i){if((cat=="All"||x[1]==cat)&&(x[0]+" "+x[1]).toLowerCase().indexOf(q)>-1)
+h+='<div class="card">'+ic(x[5],x[2],x[6])+'<h3>'+x[0]+'</h3><small>'+N[x[2]]+' · '+x[3]+' g'+(x[6]?' · with stones':'')+'</small><div class="price">₹ '+fm(pr(i))+'</div><button class="btn" data-a="'+i+'">Add to Bill</button></div>'});
+$("grid").innerHTML=h||'<p>No jewels found.</p>'}
+function calc(){var sub=0,mk=0,dis=0,rows=[];
+Object.keys(cart).forEach(function(i){var x=I[i],q=cart[i],p=pr(i),base=x[3]*R[x[2]]+(x[6]||0),m=p-base;sub+=p*q;mk+=m*q;rows.push([x[0],x[3]+" g "+N[x[2]],p,q,p*q,i])});
+var d=Math.min(100,Math.max(0,+$("dc").value||0));dis=mk*d/100;var net=sub-dis,gst=net*0.03;
+return{rows:rows,sub:sub,dis:dis,gst:gst,tot:net+gst}}
+function bill(){var c=calc(),h="";
+c.rows.forEach(function(r){h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>₹ '+fm(r[2])+'</td><td><input type="number" min="1" value="'+r[3]+'" data-q="'+r[5]+'"></td><td>₹ '+fm(r[4])+'</td><td><button class="btn alt" data-x="'+r[5]+'">Remove</button></td></tr>'});
+$("tb").innerHTML=h||'<tr><td colspan="6">No jewels added yet. Choose jewels above and press Add to Bill.</td></tr>';
+$("tt").innerHTML='<div><span>Sub total</span><span>₹ '+fm(c.sub)+'</span></div><div><span>Making discount</span><span>− ₹ '+fm(c.dis)+'</span></div><div><span>GST 3%</span><span>₹ '+fm(c.gst)+'</span></div><div class="g"><span>Grand total</span><span>₹ '+fm(c.tot)+'</span></div>';
+$("cn").textContent=c.rows.length}
+function pdf(){var J=window.jspdf;if(!J){$("msg").textContent="The PDF tool could not load. Please check your internet connection and try again.";return}
+var c=calc();if(!c.rows.length){$("msg").textContent="Please add at least one jewel to the bill first.";return}
+$("msg").textContent="";var d=new J.jsPDF(),y=18,no="JJ"+Date.now().toString().slice(-8);
+d.setFillColor(238,108,14);d.rect(0,0,210,28,"F");d.setTextColor(255);d.setFontSize(20);d.text("JAKVEX JWELLSS",105,13,{align:"center"});d.setFontSize(10);d.text("Tamil Nadu · Tax Invoice",105,21,{align:"center"});
+d.setTextColor(30);y=40;d.setFontSize(11);d.text("Bill No: "+no,14,y);d.text("Date: "+new Date().toLocaleDateString("en-IN"),150,y);y+=7;
+d.text("Customer: "+($("cu").value||"-"),14,y);d.text("Phone: "+($("ph").value||"-"),150,y);y+=7;
+d.text("22K: Rs."+fm(R.g22)+"/g  24K: Rs."+fm(R.g24)+"/g  18K: Rs."+fm(R.g18)+"/g  Silver: Rs."+fm(R.ag)+"/g",14,y);y+=8;
+function hd(){d.setFillColor(238,108,14);d.rect(14,y-5,182,8,"F");d.setTextColor(255);d.text("Jewel",16,y);d.text("Details",84,y);d.text("Price",128,y);d.text("Qty",158,y);d.text("Amount",196,y,{align:"right"});d.setTextColor(30);y+=8}
+hd();
+c.rows.forEach(function(r){if(y>265){d.addPage();y=20;hd()}d.text(String(r[0]).slice(0,30),16,y);d.text(r[1],84,y);d.text("Rs."+fm(r[2]),128,y);d.text(String(r[3]),160,y);d.text("Rs."+fm(r[4]),196,y,{align:"right"});y+=7});
+y+=4;if(y>245){d.addPage();y=20}
+d.line(110,y-4,196,y-4);
+[["Sub total",c.sub],["Making discount",-c.dis],["GST 3%",c.gst]].forEach(function(t){d.text(t[0],112,y);d.text((t[1]<0?"- ":"")+"Rs."+fm(Math.abs(t[1])),196,y,{align:"right"});y+=7});
+d.setFontSize(13);d.setFont(undefined,"bold");d.text("Grand Total",112,y+2);d.text("Rs."+fm(c.tot),196,y+2,{align:"right"});
+d.setFont(undefined,"normal");d.setFontSize(10);d.text("Thank you for shopping with Jakvex Jwellss.",105,285,{align:"center"});
+d.save("Jakvex-Bill-"+no+".pdf")}
+document.addEventListener("click",function(e){var t=e.target,v;
+if((v=t.getAttribute("data-a"))!==null){cart[v]=(cart[v]||0)+1;bill()}
+else if((v=t.getAttribute("data-x"))!==null){delete cart[v];bill()}
+else if((v=t.getAttribute("data-c"))!==null){cat=v;cats();grid()}});
+document.addEventListener("input",function(e){var t=e.target,v;
+if((v=t.getAttribute("data-r"))!==null){R[v]=+t.value||0;grid();bill()}
+else if((v=t.getAttribute("data-q"))!==null){cart[v]=Math.max(1,parseInt(t.value)||1);bill();var n=document.querySelector('[data-q="'+v+'"]');if(n)n.focus()}
+else if(t.id=="q")grid();else if(t.id=="dc")bill()});
+$("pdf").onclick=pdf;$("clr").onclick=function(){cart={};bill()};
+rates();cats();grid();bill();
+</script></body></html>
